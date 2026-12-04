@@ -9,8 +9,10 @@ import numpy as np
 import euclidlib as el
 
 from cloelike.EuclidLikelihood_CMBLensingCross import (
-    EuclidLikelihood_CMBLxGC,
+    EuclidLikelihood_CMBLxGCph,
     EuclidLikelihood_CMBLxWL,
+    EuclidLikelihood_GCph_CMBLxGCph,
+    EuclidLikelihood_WL_CMBLxWL,
     EuclidLikelihood_CMBLx,
     EuclidLikelihood_5x2pt,
 )
@@ -31,16 +33,20 @@ from cloerun._core.probes.photo_cls import (
 
 _LIKELIHOODS = {
     "CMBLxWL": EuclidLikelihood_CMBLxWL,
-    "CMBLxGC": EuclidLikelihood_CMBLxGC,
+    "CMBLxGCph": EuclidLikelihood_CMBLxGCph,
+    "WL_CMBLxWL": EuclidLikelihood_WL_CMBLxWL,
+    "GCph_CMBLxGCph": EuclidLikelihood_GCph_CMBLxGCph,
     "CMBLx": EuclidLikelihood_CMBLx,
     "5x2pt": EuclidLikelihood_5x2pt,
 }
 
 _BLOCKS = {
     "CMBLxWL": ("CMBLxWL",),
-    "CMBLxGC": ("CMBLxGC",),
-    "CMBLx": ("CMBLxWL", "CMBLxGC"),
-    "5x2pt": ("CMBLxWL", "CMBLxGC", "WL", "GGL", "GCph"),
+    "CMBLxGCph": ("CMBLxGCph",),
+    "WL_CMBLxWL": ("CMBLxWL", "WL"),
+    "GCph_CMBLxGCph": ("CMBLxGCph", "GCph"),
+    "CMBLx": ("CMBLxWL", "CMBLxGCph"),
+    "5x2pt": ("CMBLxWL", "CMBLxGCph", "WL", "GGL", "GCph"),
 }
 
 def _data_keys(kind: str, n_pos: int, n_she: int) -> list[tuple]:
@@ -64,7 +70,7 @@ def _data_keys(kind: str, n_pos: int, n_she: int) -> list[tuple]:
         "GGL": [(i, j) for i in range(1, n_pos + 1) for j in range(1, n_she + 1)],
         "GCph": [(i, j) for i in range(1, n_pos + 1) for j in range(i, n_pos + 1)],
         "CMBLxWL": [(1, i) for i in range(1, n_she + 1)],
-        "CMBLxGC": [(1, i) for i in range(1, n_pos + 1)],
+        "CMBLxGCph": [(1, i) for i in range(1, n_pos + 1)],
     }
     return [(*CMBL_BLOCKS[block], i, j) for block in _BLOCKS[kind] for i, j in pairs[block]]
 
@@ -151,7 +157,7 @@ def _block_sizes(n_pos: int, n_she: int, n_ell: int) -> dict[str, int]:
         "GGL": n_pos * n_she * n_ell,
         "GCph": n_pos * (n_pos + 1) // 2 * n_ell,
         "CMBLxWL": n_she * n_ell,
-        "CMBLxGC": n_pos * n_ell,
+        "CMBLxGCph": n_pos * n_ell,
     }
     
 def _select_covariance(

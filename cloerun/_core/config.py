@@ -90,7 +90,7 @@ PHOTO_BLOCKS = {
 
 CMBL_BLOCKS = {
     "CMBLxWL": ("CMBL", "SHE"),
-    "CMBLxGC": ("CMBL", "POS"),
+    "CMBLxGCph": ("CMBL", "POS"),
     **PHOTO_BLOCKS,
 }
 
@@ -98,9 +98,11 @@ CMBL_BLOCKS = {
 # vector (set by the MRO of the likelihood classes).
 _BLOCKS = {
     "CMBLxWL": ("CMBLxWL",),
-    "CMBLxGC": ("CMBLxGC",),
-    "CMBLx": ("CMBLxWL", "CMBLxGC"),
-    "5x2pt": ("CMBLxWL", "CMBLxGC", "WL", "GGL", "GCph"),
+    "CMBLxGCph": ("CMBLxGCph",),
+    "WL_CMBLxWL": ("CMBLxWL", "WL"),
+    "GCph_CMBLxGCph": ("CMBLxGCph", "GCph"),
+    "CMBLx": ("CMBLxWL", "CMBLxGCph"),
+    "5x2pt": ("CMBLxWL", "CMBLxGCph", "WL", "GGL", "GCph"),
 }
 
 def _parse_photo_scale_cuts(
