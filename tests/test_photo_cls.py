@@ -86,3 +86,30 @@ def test_template_cells():
     assert cells[("SHE", "SHE", 1, 3)].shape == (1, 1, 4)
     assert cells[("POS", "SHE", 2, 1)].shape == (1, 4)
     assert cells[("POS", "POS", 1, 2)].shape == (4,)
+
+
+def test_write_binning(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from cloerun._core.probes import photo_cls
+
+    mixmat = SimpleNamespace(
+        ell=np.array([13.0, 19.5]), lower=np.array([10.0, 16.0]),
+        upper=np.array([16.0, 23.0]), weight=np.array([5.0, 8.0]),
+    )
+    read = []
+    monkeypatch.setattr(
+        photo_cls.el.le3.pk_wl, "mixing_matrices",
+        lambda path: read.append(path) or {("SHE", "SHE", 1, 1): mixmat},
+    )
+    cfg = SimpleNamespace(probe={"mode": "coupled"}, data=SimpleNamespace(mixing="mm.fits"))
+    path = photo_cls.write_binning(cfg, str(tmp_path))
+    assert path == tmp_path / "ell_binning.txt" and read == ["mm.fits"]
+    assert path.read_text().startswith(
+        "# ell delta_ell ell_lower_edges ell_upper_edges weight\n"
+    )
+    np.testing.assert_allclose(
+        np.loadtxt(path), [[13.0, 6.0, 10.0, 16.0, 5.0], [19.5, 7.0, 16.0, 23.0, 8.0]]
+    )
+    cfg.probe["mode"] = "decoupled"
+    assert photo_cls.write_binning(cfg, str(tmp_path / "none")) is None
