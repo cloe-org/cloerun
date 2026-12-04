@@ -169,7 +169,7 @@ def _select_covariance(
     ----------
     covariance: np.ndarray
         Covariance of either exactly the probe's blocks, or of the full 5x2pt
-        data vector (blocks ordered WL, GGL, GCph, CMBLxWL, CMBLxGC).
+        data vector (blocks ordered CMBLxWL, CMBLxGC, WL, GGL, GCph).
     kind: str
         Probe kind.
     sizes: dict[str, int]
