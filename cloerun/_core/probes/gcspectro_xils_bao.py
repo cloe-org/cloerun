@@ -1,4 +1,4 @@
-"""Wrapper for `cloelike.EuclidLikelihood_GCspectro_Pls_BAO`.
+"""Wrapper for `cloelike.EuclidLikelihood_GCspectro_xils_BAO`.
 """
 
 from __future__ import annotations
@@ -6,13 +6,12 @@ from __future__ import annotations
 from typing import Any
 
 from euclidlib.le3.bao_gc import BAO_alphas
-from euclidlib.le3.pk_gc import (
-    power_spectrum_multipole_covariance,
-    power_spectrum_multipole_mixing_matrix,
-    power_spectrum_multipoles,
+from euclidlib.le3.twopcf_gc import (
+    twopoint_correlation_multipole_covariance,
+    twopoint_correlation_multipoles,
 )
 
-from cloelike.EuclidLikelihood_GCspectro_Pls_BAO import EuclidLikelihood_GCspectro_Pls_BAO
+from cloelike.EuclidLikelihood_GCspectro_xils_BAO import EuclidLikelihood_GCspectro_xils_BAO
 
 from cloerun._core.config import RunConfig
 from cloerun._core.loader import load_background, load_spectro_power
@@ -79,33 +78,26 @@ def _load_raw_data(cfg: RunConfig) -> dict[str, Any]:
             "probe 'GCspectro_Pls_BAO'"
         )
 
-    datavec_pls = power_spectrum_multipoles(data.datavec_FS_template, *data.labels)
+    datavec_xils = twopoint_correlation_multipoles(data.datavec_FS_template, *data.labels)
     datavec_bao = BAO_alphas(data.datavec_BAO_template, *data.bao_labels)
-    covariance = power_spectrum_multipole_covariance(
+    covariance = twopoint_correlation_multipole_covariance(
         data.covariance_template, *data.labels, include_BAO=True
-    )
-    mixing = (
-        power_spectrum_multipole_mixing_matrix(data.mixing_template, *data.labels)
-        if data.mixing_template is not None
-        else None
     )
 
     result: dict[str, Any] = {"GCspectro": {}}
     for i, label in enumerate(data.labels):
         key = ("SPE", "SPE", i, i)
         entry = {
-            "datavec_Pls": datavec_pls[key],
+            "datavec_xils": datavec_xils[key],
             "datavec_BAO": datavec_bao[key],
             "covariance": covariance[key],
         }
-        if mixing is not None:
-            entry["mixing"] = mixing[key]
         result["GCspectro"][label] = entry
     return result
 
 
-def build_likelihood(cfg: RunConfig) -> EuclidLikelihood_GCspectro_Pls_BAO:
-    """Build the `EuclidLikelihood_GCspectro_Pls_BAO` instance for this run.
+def build_likelihood(cfg: RunConfig) -> EuclidLikelihood_GCspectro_xils_BAO:
+    """Build the `EuclidLikelihood_GCspectro_xils_BAO` instance for this run.
 
     Parameters
     ----------
@@ -114,12 +106,12 @@ def build_likelihood(cfg: RunConfig) -> EuclidLikelihood_GCspectro_Pls_BAO:
 
     Returns
     -------
-    likelihood: EuclidLikelihood_GCspectro_Pls_BAO
+    likelihood: EuclidLikelihood_GCspectro_xils_BAO
         The built likelihood instance.
     """
     if not cfg.scale_cuts:
         raise ValueError(
-            "'scale_cuts' is required for probe 'GCspectro_Pls_BAO' (one "
+            "'scale_cuts' is required for probe 'GCspectro_xils_BAO' (one "
             "entry per data.redshifts)"
         )
 
@@ -127,7 +119,7 @@ def build_likelihood(cfg: RunConfig) -> EuclidLikelihood_GCspectro_Pls_BAO:
 
     first_label = cfg.data.labels[0]
     fiducial_h = (
-        data["GCspectro"][first_label]["datavec_Pls"].fiducial_cosmology["H0"] / 100.0
+        data["GCspectro"][first_label]["datavec_xils"].fiducial_cosmology["H0"] / 100.0
     )
     settings = _build_settings(cfg, fiducial_h)
 
@@ -144,7 +136,7 @@ def build_likelihood(cfg: RunConfig) -> EuclidLikelihood_GCspectro_Pls_BAO:
 
     AM_priors = extract_AM_priors(cfg.sampled_parameters, cfg.data.labels)
 
-    likelihood = EuclidLikelihood_GCspectro_Pls_BAO(
+    likelihood = EuclidLikelihood_GCspectro_xils_BAO(
         data=data,
         settings=settings,
         Background=Background,
