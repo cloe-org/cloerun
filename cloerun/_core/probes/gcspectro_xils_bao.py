@@ -16,7 +16,7 @@ from cloelike.EuclidLikelihood_GCspectro_xils_BAO import EuclidLikelihood_GCspec
 from cloerun._core.config import RunConfig
 from cloerun._core.loader import load_background, load_spectro_power
 from cloerun._core.priors import extract_AM_priors
-from cloerun._core.probes.gcspectro_pls import (
+from cloerun._core.probes.gcspectro_xils import (
     _build_settings,
     _load_perturbations_if_needed,
     loglike,
@@ -50,9 +50,9 @@ def obs_labels(cfg: RunConfig) -> list[str]:
 
 
 def _load_raw_data(cfg: RunConfig) -> dict[str, Any]:
-    """Read the raw `euclidlib` full-shape data vectors, BAO alphas, joint
-    covariances and (optional) mixing matrices for every redshift bin, in
-    the nested-dict layout `EuclidLikelihood_GCspectro_Pls_BAO` expects.
+    """Read the raw `euclidlib` full-shape data vectors, BAO alphas and joint
+    covariances matrices for every redshift bin, in
+    the nested-dict layout `EuclidLikelihood_GCspectro_xils_BAO` expects.
 
     Parameters
     ----------
@@ -63,19 +63,19 @@ def _load_raw_data(cfg: RunConfig) -> dict[str, Any]:
     -------
     data: dict[str, Any]
         Data dictionary in the form expected by the likelihood, i.e.
-        ``{"GCspectro": {label: {"datavec_Pls": ..., "datavec_BAO": ...,
-        "covariance": ..., ["mixing": ...]}}}``.
+        ``{"GCspectro": {label: {"datavec_xils": ..., "datavec_BAO": ...,
+        "covariance": ...}}}``.
     """
     data = cfg.data
     if data.datavec_FS_template is None:
         raise ValueError(
             "'data' section is missing required key 'datavec_FS' for "
-            "probe 'GCspectro_Pls_BAO'"
+            "probe 'GCspectro_xils_BAO'"
         )
     if data.datavec_BAO_template is None:
         raise ValueError(
             "'data' section is missing required key 'datavec_BAO' for "
-            "probe 'GCspectro_Pls_BAO'"
+            "probe 'GCspectro_xils_BAO'"
         )
 
     datavec_xils = twopoint_correlation_multipoles(data.datavec_FS_template, *data.labels)
@@ -147,6 +147,6 @@ def build_likelihood(cfg: RunConfig) -> EuclidLikelihood_GCspectro_xils_BAO:
         num_mocks=cfg.data.num_mocks,
         TCM_params=TCM_params,
     )
-    # Read back by `loglike`, as for GCspectro_Pls.
+    # Read back by `loglike`, as for GCspectro_xils.
     likelihood.use_Jeffreys = bool(cfg.probe.get("use_Jeffreys", False))
     return likelihood

@@ -41,7 +41,7 @@ data:
   # directory containing this config yaml file.
   base_directory: ../../data
   # Root name of the full-shape power-spectrum-multipoles. These must be
-  # written in the corresponding LE3 data model (h/Mpc units).
+  # written in the corresponding LE3 data model (Mpc/h units).
   datavec_FS:     "mps_xi_GCspectro_z{}.fits"
   # Root name of the BAO alphas data vector. These must be written in the
   # corresponding LE3 data model.
@@ -56,8 +56,8 @@ data:
   # Leave it out for an analytical covariance.
   # num_mocks: 1000
 
-# Scale cuts for the multipoles in h/Mpc units. These are converted internally
-# to 1/Mpc units using the fiducial H0 (read in the header of the data files).
+# Scale cuts for the multipoles in Mpc/h units. These are converted internally
+# to Mpc units using the fiducial H0 (read in the header of the data files).
 # Keys must match data.redshifts exactly, one entry per bin.
 scale_cuts:
   1.0:  {ell0: [20.0, 200.0], ell2: [20.0, 200.0], ell4: [20.0, 200.0]}
