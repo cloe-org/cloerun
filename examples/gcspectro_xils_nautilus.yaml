@@ -15,6 +15,7 @@ probe:
   # - GCspectro_xils
   # - GCspectro_BAO
   # - GCspectro_Pls_BAO
+  # - GCspectro_xils_BAO
   # - WL, GCph, GGL, 2x2pt, 3x2pt (photometric, see 3x2pt_nautilus.yaml)
   kind:       GCspectro_xils
   # Background class from cloelib.
@@ -41,14 +42,12 @@ data:
   # directory containing this config yaml file.
   base_directory: ../../data
   # Root name of the full-shape power-spectrum-multipoles. These must be
-  # written in the corresponding LE3 data model (h/Mpc units).
+  # written in the corresponding LE3 data model (Mpc/h units).
   datavec_FS:     "mps_xi_GCspectro_z{}.fits"
   # Root name of the covariance matrix. This must be written in the
-  # corresponding LE3 data model (h/Mpc units).
+  # corresponding LE3 data model (Mpc/h units).
   covariance:     "cov_xi_Gauss_GCspectro_z{}.fits"
-  # Root name of the mixing matrix. This must be written in the
-  # corresponding LE3 data model (h/Mpc units).
-  #
+
 # Scale cuts for the multipoles in Mpc/h units. These are converted internally
 # to Mpc units using the fiducial H0 (read in the header of the data files).
 # Keys must match data.redshifts exactly, one entry per bin.

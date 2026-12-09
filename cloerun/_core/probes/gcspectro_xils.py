@@ -18,6 +18,10 @@ from cloerun._core.priors import extract_AM_priors
 _BACKGROUND_PACKAGES = {
     "CAMB": "camb",
 }
+_PERTURBATIONS_PACKAGES = {
+    "CAMB": "camb",
+    "HMcode2020Emu": "HMcode2020Emu",
+}
 _SPECTRO_POWER_PACKAGES = {
     "COMET": "comet-emu",
     "PBJ": "pbjcosmo",
@@ -99,25 +103,33 @@ def _build_settings(cfg: RunConfig, h_fid: float) -> dict[str, Any]:
     }
     return {"GCspectro": {"scale_cuts": scale_cuts}}
 
+def _load_perturbations_if_needed(
+    SpectroPower: type, perturbations_name: str, TCM_params: dict[str, Any]
+):
+    """Return the `Perturbations` class this run needs, or `None`.
 
-def _load_perturbations_if_needed(SpectroPower: type, background_name: str):
-    """Return the `Perturbations` class `SpectroPower` needs, or `None`.
+    A `Perturbations` instance is needed either because `SpectroPower`'s
+    theory itself requires one (PBJ), or because `TCM_params` needs one to
+    compute sigma12 (even for COMET, which otherwise doesn't need one) --
+    see `EuclidLikelihood_GCspectro_xils`'s own `TCM_params` docstring.
 
     Parameters
     ----------
     SpectroPower: type
         The selected SpectroPower class.
-    background_name: str
-        The config's ``probe.background``.
+    perturbations_name: str
+        The config's ``probe.perturbations`` (or ``probe.background`` if
+        not given explicitly).
+    TCM_params: dict[str, Any]
+        The config's ``probe.TCM_params`` section (possibly empty).
 
     Returns
     -------
     perturbations: type or None
     """
-    if SpectroPower.NLcode != "PBJ":
+    if SpectroPower.NLcode != "PBJ" and not TCM_params:
         return None
-    return load_perturbations(background_name)
-
+    return load_perturbations(perturbations_name)
 
 def build_likelihood(cfg: RunConfig) -> EuclidLikelihood_GCspectro_xils:
     """Build the `EuclidLikelihood_GCspectro_xils` instance for this run.
@@ -151,7 +163,11 @@ def build_likelihood(cfg: RunConfig) -> EuclidLikelihood_GCspectro_xils:
     SpectroPower = load_spectro_power(
         spectro_power_cfg["code"], spectro_power_cfg.get("rsd_model")
     )
-    Perturbations = _load_perturbations_if_needed(SpectroPower, cfg.probe["background"])
+    TCM_params = cfg.probe.get("TCM_params") or None
+    perturbations_name = cfg.probe.get("perturbations", cfg.probe["background"])
+    Perturbations = _load_perturbations_if_needed(
+        SpectroPower, perturbations_name, TCM_params
+    )
 
     AM_priors = extract_AM_priors(cfg.sampled_parameters, cfg.data.labels)
 
@@ -164,6 +180,7 @@ def build_likelihood(cfg: RunConfig) -> EuclidLikelihood_GCspectro_xils:
         bias_relations=cfg.bias_relations,
         AM_priors=AM_priors,
         num_mocks=cfg.data.num_mocks,
+        TCM_params=TCM_params,
     )
 
 
@@ -231,7 +248,15 @@ def tracked_packages(cfg: RunConfig) -> list[str]:
     background_name = cfg.probe["background"]
     if background_name in _BACKGROUND_PACKAGES:
         packages.append(_BACKGROUND_PACKAGES[background_name])
-    code = cfg.probe["spectro_power"]["code"]
+    spectro_power_cfg = cfg.probe["spectro_power"]
+    code = spectro_power_cfg["code"]
     if code in _SPECTRO_POWER_PACKAGES:
         packages.append(_SPECTRO_POWER_PACKAGES[code])
+    TCM_params = cfg.probe.get("TCM_params")
+    perturbations_needed = code == "PBJ" or bool(TCM_params)
+    if perturbations_needed:
+        perturbations_name = cfg.probe.get("perturbations", background_name)
+        package = _PERTURBATIONS_PACKAGES.get(perturbations_name)
+        if package is not None and package not in packages:
+            packages.append(package)
     return packages
