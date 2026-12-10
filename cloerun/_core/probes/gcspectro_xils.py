@@ -226,8 +226,10 @@ def vector_parameter_names(likelihood: EuclidLikelihood_GCspectro_xils) -> set[s
     names: set[str]
         Names of nuisance parameters that are individual per observable bin.
     """
-    return set(likelihood.RSD_parameter_names) | set(
-        likelihood.noise_syst_parameter_names
+    return (
+        set(likelihood.RSD_parameter_names)
+        | set(likelihood.noise_syst_parameter_names)
+        | set(getattr(likelihood, "optional_syst_parameter_names", []))
     )
 
 
