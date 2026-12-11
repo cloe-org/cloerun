@@ -15,6 +15,7 @@ probe:
   # - GCspectro_xils
   # - GCspectro_BAO
   # - GCspectro_Pls_BAO
+  # - GCspectro_xils_BAO
   # - WL, GCph, GGL, 2x2pt, 3x2pt (photometric, see 3x2pt_nautilus.yaml)
   kind:       GCspectro_Pls_BAO
   # Background class from cloelib.

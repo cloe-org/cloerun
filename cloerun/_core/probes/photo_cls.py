@@ -507,6 +507,50 @@ def write_spectra(path: str, spectra: dict) -> None:
     el.le3.pk_wl.angular_power_spectra.write(path, spectra)
 
 
+def write_binning(cfg: RunConfig, directory: str) -> Path | None:
+    """Write the multipole binning of the mixing matrices next to a synthetic
+    data vector, as ``ell_binning.txt``, for ``probe.mode: coupled`` runs.
+
+    The columns are the bin centres, widths, lower and upper edges and
+    weights, read from the first mixing matrix of ``data.mixing``.
+
+    Parameters
+    ----------
+    cfg: RunConfig
+        The run's parsed configuration.
+    directory: str
+        Output directory, the one of the synthetic data vector.
+
+    Returns
+    -------
+    path: Path or None
+        The written file, or None for runs that are not coupled.
+    """
+    if cfg.probe.get("mode", "coupled") != "coupled":
+        return None
+    if cfg.data.mixing is None:
+        raise ValueError("'data.mixing' is required for 'probe.mode: coupled'")
+    mms = next(iter(el.le3.pk_wl.mixing_matrices(cfg.data.mixing).values()))
+    ell_lower_edges = np.asarray(mms.lower)
+    ell_upper_edges = np.asarray(mms.upper)
+    path = Path(directory) / "ell_binning.txt"
+    np.savetxt(
+        path,
+        np.column_stack(
+            [
+                np.asarray(mms.ell),
+                ell_upper_edges - ell_lower_edges,
+                ell_lower_edges,
+                ell_upper_edges,
+                np.asarray(mms.weight),
+            ]
+        ),
+        fmt="%.1f",
+        header="ell delta_ell ell_lower_edges ell_upper_edges weight",
+    )
+    return path
+
+
 DERIVED_OUTPUTS = ("sigma8_0", "S8")
 
 

@@ -11,6 +11,7 @@ PROBES: dict[str, str] = {
     "GCspectro_xils": "cloerun._core.probes.gcspectro_xils",
     "GCspectro_BAO": "cloerun._core.probes.gcspectro_bao",
     "GCspectro_Pls_BAO": "cloerun._core.probes.gcspectro_pls_bao",
+    "GCspectro_xils_BAO": "cloerun._core.probes.gcspectro_xils_bao",
     "WL": "cloerun._core.probes.photo_cls",
     "GCph": "cloerun._core.probes.photo_cls",
     "GGL": "cloerun._core.probes.photo_cls",

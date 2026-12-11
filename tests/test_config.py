@@ -27,6 +27,7 @@ def _photo_raw():
         ("gcspectro_xils_nautilus.yaml", DataConfig),
         ("gcspectro_bao_nautilus.yaml", DataConfig),
         ("gcspectro_pls_bao_nautilus.yaml", DataConfig),
+        ("gcspectro_xils_bao_nautilus.yaml", DataConfig),
     ],
 )
 def test_examples_parse(example, data_type):

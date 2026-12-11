@@ -17,7 +17,9 @@ from cloerun.campaign import add_run_arguments, load_runs, run_options
 
 def write_sdv(config: RunConfig) -> Path:
     """Write the theory at the fiducial point of a run as a synthetic data
-    vector (photometric probes).
+    vector (photometric probes). For ``probe.mode: coupled`` runs, the
+    multipole binning of the mixing matrices is also written next to it, as
+    ``ell_binning.txt``.
 
     Parameters
     ----------
@@ -40,6 +42,10 @@ def write_sdv(config: RunConfig) -> Path:
     spectra = setup.probe.theory_spectra(setup.likelihood, config, setup.fiducial)
     setup.probe.write_spectra(str(path), spectra)
     print(f"Synthetic data vector written to {path}")
+    if hasattr(setup.probe, "write_binning"):
+        binning = setup.probe.write_binning(config, str(path.parent))
+        if binning is not None:
+            print(f"Multipole binning of the mixing matrices written to {binning}")
     return path
 
 
