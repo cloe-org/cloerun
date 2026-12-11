@@ -69,6 +69,11 @@ fixed_parameters:
   alpha_s:  0.0
   fcorr:   [1.0, 1.0, 1.0, 1.0]
   sigmaz:  [0.0, 0.0, 0.0, 0.0]
+  # Optional damping from noise interlopers (give both or none; no effect with fcorr = 1):
+  # fnoise: fraction of the interlopers populating the extended tails of the redshift-error PDF,
+  # sigmaz_noise: redshift error of these noise interlopers.
+  # fnoise:       [0.5, 0.5, 0.5, 0.5]
+  # sigmaz_noise: [0.1, 0.1, 0.1, 0.1]
   NP0:  [0.0, 0.0, 0.0, 0.0]
   NP20:  [0.0, 0.0, 0.0, 0.0]
   NP22:  [0.0, 0.0, 0.0, 0.0]
