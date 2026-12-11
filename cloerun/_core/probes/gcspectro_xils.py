@@ -229,7 +229,7 @@ def vector_parameter_names(likelihood: EuclidLikelihood_GCspectro_xils) -> set[s
     return (
         set(likelihood.RSD_parameter_names)
         | set(likelihood.noise_syst_parameter_names)
-        | set(getattr(likelihood, "optional_syst_parameter_names", []))
+        | set(likelihood.optional_syst_parameter_names)
     )
 
 

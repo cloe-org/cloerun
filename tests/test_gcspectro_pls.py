@@ -9,7 +9,6 @@ from cloerun._core.probes.gcspectro_pls import (  # noqa: E402
     _load_perturbations_if_needed,
     loglike,
     tracked_packages,
-    vector_parameter_names,
 )
 
 TCM_PARAMS = {"b1": [0.5, 1], "c0": [1, 2]}
@@ -125,18 +124,3 @@ def test_loglike_without_AM():
 )
 def test_tracked_packages(probe, packages):
     assert tracked_packages(SimpleNamespace(probe=probe)) == packages
-
-
-@pytest.mark.parametrize(
-    "optional, expected",
-    [(None, set()), (["fnoise", "sigmaz_noise"], {"fnoise", "sigmaz_noise"})],
-    ids=["without_optional", "with_optional"],
-)
-def test_vector_parameter_names(optional, expected):
-    likelihood = SimpleNamespace(
-        RSD_parameter_names=["b1", "c0"], noise_syst_parameter_names=["NP0", "fcorr"]
-    )
-    if optional is not None:
-        likelihood.optional_syst_parameter_names = optional
-    names = vector_parameter_names(likelihood)
-    assert names == {"b1", "c0", "NP0", "fcorr"} | expected
