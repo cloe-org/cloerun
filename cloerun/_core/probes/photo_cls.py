@@ -58,6 +58,8 @@ _PERTURBATIONS_PACKAGES = {
     "HMcode2020Emu": "HMcode2020Emu",
     "EE2": "euclidemu2",
     "BACCO": "baccoemu",
+    "CosmoPowerJAX": "cosmopower-jax",
+    "CosmoPowerJAX_w0wa": "cosmopower-jax",
 }
 
 
